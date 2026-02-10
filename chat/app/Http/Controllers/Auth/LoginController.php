@@ -18,8 +18,12 @@ class LoginController extends Controller
     {
         $user = User::where('email', $request->email)->first();
 
-        if (!$user || !Hash::check($request->password, $user->password)) {
-            return AuthErrorResponse::send('Invalid credentials', null, 401);
+        if (!$user) {
+            return AuthErrorResponse::send('Email not registered', null, 404);
+        }
+
+        if (!Hash::check($request->password, $user->password)) {
+            return AuthErrorResponse::send('Invalid password', null, 401);
         }
 
         if (!$user->is_verified) {

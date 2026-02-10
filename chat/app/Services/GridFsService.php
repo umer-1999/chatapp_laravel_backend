@@ -12,7 +12,11 @@ class GridFsService
 
     public function __construct()
     {
-        $client = new Client(env('DB_CONNECTION_STRING', 'mongodb://127.0.0.1:27017'));
+        $host = env('DB_HOST', '127.0.0.1');
+        $port = env('DB_PORT', 27017);
+        $connectionString = "mongodb://{$host}:{$port}";
+        
+        $client = new Client($connectionString);
         $database = $client->selectDatabase(env('DB_DATABASE', 'chat_app'));
         $this->bucket = $database->selectGridFSBucket();
     }

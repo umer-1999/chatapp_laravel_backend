@@ -1,0 +1,48 @@
+version: '3.8'
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: chat_app
+    ports:
+      - "8000:80"
+    volumes:
+      - ./:/var/www/html
+      - laravel_storage:/var/www/html/storage
+    networks:
+      - chat_network
+    depends_on:
+      - mongodb
+      - mailhog
+
+  mongodb:
+    image: mongo:7.0
+    container_name: chat_mongodb
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongodb_data:/data/db
+    networks:
+      - chat_network
+
+  mailhog:
+    image: mailhog/mailhog:latest
+    container_name: chat_mailhog
+    ports:
+      - "1025:1025"
+      - "8025:8025"
+    networks:
+      - chat_network
+
+volumes:
+  mongodb_data:
+    name: chat_mongodb_data
+  laravel_storage:
+    name: chat_laravel_storage
+
+networks:
+  chat_network:
+    name: chat_network
+    driver: bridge
